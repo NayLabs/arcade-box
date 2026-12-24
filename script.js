@@ -8,7 +8,7 @@ const GAME_STARTERS = {
     "space-invaders": "startSpaceInvaders",
     "flappy-bird": "startFlappyBird",
     "buscaminas": "startMinesweeper",
-    "pong": startPong
+    "pong": "startPong"
 };
 
 const GAME_TITLES = {
