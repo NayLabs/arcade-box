@@ -1,14 +1,239 @@
 (() => {
-const N=9,M=10,K="arcadeMinesBest";let wrap,cells,first,ended,flags,opened,best=+(localStorage.getItem(K)||0);
-function around(i){let x=i%N,y=Math.floor(i/N),a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let X=x+dx,Y=y+dy;if((dx||dy)&&X>=0&&X<N&&Y>=0&&Y<N)a.push(Y*N+X)}return a}
-function setup(){cells=Array.from({length:N*N},()=>({mine:false,n:0,open:false,flag:false}));first=true;ended=false;flags=opened=0;status("Elegí una casilla. Clic derecho para poner una bandera.");render()}
-function place(i){let forbidden=[i,...around(i)],pool=cells.map((_,j)=>j).filter(j=>!forbidden.includes(j));for(let k=0;k<M;k++){let q=Math.floor(Math.random()*pool.length);cells[pool.splice(q,1)[0]].mine=true}cells.forEach((c,j)=>c.n=around(j).filter(q=>cells[q].mine).length)}
-function status(t){document.getElementById("ms-status").textContent=t}
-function render(){let grid=document.getElementById("ms-grid");if(!grid)return;grid.innerHTML="";cells.forEach((c,i)=>{let b=document.createElement("button");b.className="ms-cell"+(c.open?" opened":"");b.textContent=c.flag?"🚩":c.open?(c.mine?"💣":c.n||""):"";if(c.open&&c.n)b.dataset.number=c.n;b.onclick=()=>reveal(i);b.oncontextmenu=e=>{e.preventDefault();flag(i)};grid.appendChild(b)});document.getElementById("ms-flags").textContent=flags;document.getElementById("ms-best").textContent=best||"—"}
-function flood(i){if(cells[i].open||cells[i].flag||cells[i].mine)return;cells[i].open=true;opened++;if(!cells[i].n)around(i).forEach(flood)}
-function reveal(i){if(ended||cells[i].open||cells[i].flag)return;if(first){place(i);first=false}if(cells[i].mine){ended=true;cells.forEach(c=>{if(c.mine)c.open=true});status("¡Boom! Encontraste una mina. Iniciá otra partida.");}else{flood(i);if(opened===N*N-M){ended=true;status("¡Ganaste! Excelente trabajo.")}}render()}
-function flag(i){if(ended||cells[i].open)return;cells[i].flag=!cells[i].flag;flags+=cells[i].flag?1:-1;render()}
-function click(e){if(e.target.closest("#ms-restart"))setup()}
-function cleanup(){wrap?.removeEventListener("click",click);wrap=null}
-window.startMinesweeper=()=>{window.stopMinesweeper();wrap=document.getElementById("game-container");wrap.innerHTML=`<div class="arcade-extra"><div class="extra-stats"><div>BANDERAS<strong id="ms-flags">0</strong></div><div>RÉCORD<strong id="ms-best">${best||"—"}</strong></div></div><p id="ms-status" class="extra-help"></p><div id="ms-grid" class="ms-grid"></div><div class="extra-actions"><button id="ms-restart">NUEVA PARTIDA</button></div><p class="extra-help">Los números indican minas cercanas. Clic derecho para marcar una mina.</p></div>`;wrap.addEventListener("click",click);setup()};window.stopMinesweeper=cleanup;
+    const SIZE = 9;
+    const MINES = 10;
+
+    let container;
+    let cells, firstMove, gameOver;
+    let flags = 0;
+    let opened = 0;
+    let startTime = 0;
+    let best = Number(localStorage.getItem("arcadeMinesBest") || 0);
+
+    function getNeighbors(index) {
+        const x = index % SIZE;
+        const y = Math.floor(index / SIZE);
+        const result = [];
+
+        for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx;
+                const ny = y + dy;
+
+                if (
+                    (dx !== 0 || dy !== 0) &&
+                    nx >= 0 && nx < SIZE &&
+                    ny >= 0 && ny < SIZE
+                ) {
+                    result.push(ny * SIZE + nx);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    function setStatus(message) {
+        document.getElementById("ms-status").textContent = message;
+    }
+
+    function setup() {
+        cells = Array.from({ length: SIZE * SIZE }, () => ({
+            mine: false,
+            number: 0,
+            open: false,
+            flag: false
+        }));
+
+        firstMove = true;
+        gameOver = false;
+        flags = 0;
+        opened = 0;
+        startTime = Date.now();
+
+        setStatus("Elegí una casilla para empezar.");
+        render();
+    }
+
+    function placeMines(safeIndex) {
+        const forbidden = [
+            safeIndex,
+            ...getNeighbors(safeIndex)
+        ];
+
+        let available = cells
+            .map((_, i) => i)
+            .filter(i => !forbidden.includes(i));
+
+        for (let i = 0; i < MINES; i++) {
+            const randomIndex = Math.floor(Math.random() * available.length);
+            const mineIndex = available.splice(randomIndex, 1)[0];
+
+            cells[mineIndex].mine = true;
+        }
+
+        cells.forEach((cell, i) => {
+            cell.number = getNeighbors(i)
+                .filter(n => cells[n].mine).length;
+        });
+    }
+
+    function render() {
+        const grid = document.getElementById("ms-grid");
+
+        if (!grid) return;
+
+        grid.innerHTML = "";
+
+        cells.forEach((cell, i) => {
+            const button = document.createElement("button");
+
+            button.className = "ms-cell";
+
+            if (cell.open) {
+                button.classList.add("opened");
+            }
+
+            if (cell.flag) {
+                button.textContent = "🚩";
+            } else if (cell.open && cell.mine) {
+                button.textContent = "💣";
+            } else if (cell.open && cell.number > 0) {
+                button.textContent = cell.number;
+                button.dataset.number = cell.number;
+            }
+
+            button.addEventListener("click", () => reveal(i));
+
+            button.addEventListener("contextmenu", e => {
+                e.preventDefault();
+                toggleFlag(i);
+            });
+
+            grid.appendChild(button);
+        });
+
+        document.getElementById("ms-flags").textContent = flags;
+        document.getElementById("ms-best").textContent =
+            best ? best + " s" : "—";
+    }
+
+    function openEmptyArea(index) {
+        if (
+            cells[index].open ||
+            cells[index].flag ||
+            cells[index].mine
+        ) {
+            return;
+        }
+
+        cells[index].open = true;
+        opened++;
+
+        if (cells[index].number === 0) {
+            getNeighbors(index).forEach(openEmptyArea);
+        }
+    }
+
+    function reveal(index) {
+        if (
+            gameOver ||
+            cells[index].open ||
+            cells[index].flag
+        ) {
+            return;
+        }
+
+        if (firstMove) {
+            placeMines(index);
+            firstMove = false;
+        }
+
+        if (cells[index].mine) {
+            gameOver = true;
+
+            cells.forEach(cell => {
+                if (cell.mine) cell.open = true;
+            });
+
+            setStatus("¡BOOM! Encontraste una mina. Probá otra vez.");
+            render();
+            return;
+        }
+
+        openEmptyArea(index);
+
+        if (opened === SIZE * SIZE - MINES) {
+            gameOver = true;
+
+            const seconds = Math.floor(
+                (Date.now() - startTime) / 1000
+            );
+
+            if (!best || seconds < best) {
+                best = seconds;
+                localStorage.setItem("arcadeMinesBest", best);
+            }
+
+            setStatus("¡GANASTE! Tiempo: " + seconds + " segundos.");
+        }
+
+        render();
+    }
+
+    function toggleFlag(index) {
+        if (gameOver || cells[index].open) return;
+
+        cells[index].flag = !cells[index].flag;
+        flags += cells[index].flag ? 1 : -1;
+
+        render();
+    }
+
+    function handleClick(e) {
+        if (e.target.closest("#ms-restart")) {
+            setup();
+        }
+    }
+
+    function cleanup() {
+        if (container) {
+            container.removeEventListener("click", handleClick);
+        }
+
+        container = null;
+    }
+
+    window.startMinesweeper = function () {
+        window.stopMinesweeper();
+
+        container = document.getElementById("game-container");
+
+        container.innerHTML = `
+            <div class="arcade-extra">
+                <div class="extra-stats">
+                    <div>BANDERAS<strong id="ms-flags">0</strong></div>
+                    <div>MEJOR TIEMPO<strong id="ms-best">—</strong></div>
+                </div>
+
+                <p id="ms-status" class="extra-help"></p>
+
+                <div id="ms-grid" class="ms-grid"></div>
+
+                <div class="extra-actions">
+                    <button id="ms-restart">NUEVA PARTIDA</button>
+                </div>
+
+                <p class="extra-help">
+                    Los números indican cuántas minas hay alrededor.
+                    Usá clic derecho para colocar una bandera.
+                </p>
+            </div>
+        `;
+
+        container.addEventListener("click", handleClick);
+
+        setup();
+    };
+
+    window.stopMinesweeper = cleanup;
 })();
