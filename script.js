@@ -1,4 +1,3 @@
-
 function playGame(game) {
     document.querySelector(".games").classList.add("hidden");
     document.getElementById("game-screen").classList.remove("hidden");
@@ -9,7 +8,11 @@ function playGame(game) {
         "2048": "2048",
         "snake": "SNAKE",
         "pacman": "PAC-MAN",
-        "breakout": "BREAKOUT"
+        "breakout": "BREAKOUT",
+        "space-invaders": "SPACE INVADERS",
+        "flappy-bird": "FLAPPY BIRD",
+        "buscaminas": "BUSCAMINAS",
+        "pong": "PONG"
     };
 
     document.getElementById("game-title").textContent =
@@ -21,6 +24,11 @@ function playGame(game) {
     if (game === "snake") startSnake();
     if (game === "pacman") startPacman();
     if (game === "breakout") startBreakout();
+
+    if (game === "space-invaders") startSpaceInvaders();
+    if (game === "flappy-bird") startFlappyBird();
+    if (game === "buscaminas") startMinesweeper();
+    if (game === "pong") startPong();
 }
 
 function goHome() {
@@ -30,6 +38,11 @@ function goHome() {
     if (typeof stopSnake === "function") stopSnake();
     if (typeof stopPacman === "function") stopPacman();
     if (typeof stopBreakout === "function") stopBreakout();
+
+    if (typeof stopSpaceInvaders === "function") stopSpaceInvaders();
+    if (typeof stopFlappyBird === "function") stopFlappyBird();
+    if (typeof stopMinesweeper === "function") stopMinesweeper();
+    if (typeof stopPong === "function") stopPong();
 
     document.querySelector(".games").classList.remove("hidden");
     document.getElementById("game-screen").classList.add("hidden");
