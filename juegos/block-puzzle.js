@@ -34,9 +34,13 @@
     let score = 0;
     let best = 0;
     let gameOver = false;
+
     let canvas;
     let ctx;
-    let boardClickHandler;
+
+    let dragging = false;
+    let dragIndex = null;
+    let preview = null;
 
     function randomPiece() {
         const shape = SHAPES[
@@ -51,7 +55,12 @@
     }
 
     function newPieces() {
-        pieces = [randomPiece(), randomPiece(), randomPiece()];
+        pieces = [
+            randomPiece(),
+            randomPiece(),
+            randomPiece()
+        ];
+
         selected = null;
         renderPieces();
     }
@@ -76,7 +85,9 @@
     }
 
     function placePiece(piece, row, col) {
-        if (!canPlace(piece.shape, row, col)) return false;
+        if (!canPlace(piece.shape, row, col)) {
+            return false;
+        }
 
         piece.shape.forEach((line, y) => {
             line.forEach((value, x) => {
@@ -157,6 +168,7 @@
                     }
                 }
             }
+
             return true;
         });
 
@@ -173,17 +185,22 @@
 
         localStorage.setItem("blockPuzzleBest", best);
 
-        document.getElementById("bp-score").textContent = score;
-        document.getElementById("bp-best").textContent = best;
+        const scoreElement = document.getElementById("bp-score");
+        const bestElement = document.getElementById("bp-best");
+
+        if (scoreElement) scoreElement.textContent = score;
+        if (bestElement) bestElement.textContent = best;
     }
 
     function drawBoard() {
-        if (!ctx) return;
+        if (!ctx || !board) return;
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+
         ctx.fillStyle = "#100e20";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        // Dibujar bloques colocados
         for (let r = 0; r < GRID; r++) {
             for (let c = 0; c < GRID; c++) {
                 const x = c * SIZE;
@@ -199,6 +216,60 @@
             }
         }
 
+        // Sombra de previsualización
+        if (preview && !gameOver) {
+            const piece = pieces[preview.index];
+
+            if (piece && !piece.used) {
+                const valid = canPlace(
+                    piece.shape,
+                    preview.row,
+                    preview.col
+                );
+
+                piece.shape.forEach((line, y) => {
+                    line.forEach((value, x) => {
+                        if (!value) return;
+
+                        const r = preview.row + y;
+                        const c = preview.col + x;
+
+                        if (
+                            r < 0 || r >= GRID ||
+                            c < 0 || c >= GRID
+                        ) return;
+
+                        const px = c * SIZE;
+                        const py = r * SIZE;
+
+                        ctx.fillStyle = valid
+                            ? "rgba(74, 222, 128, 0.38)"
+                            : "rgba(248, 113, 113, 0.45)";
+
+                        ctx.fillRect(
+                            px + 2,
+                            py + 2,
+                            SIZE - 4,
+                            SIZE - 4
+                        );
+
+                        ctx.strokeStyle = valid
+                            ? "#4ade80"
+                            : "#f87171";
+
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(
+                            px + 2,
+                            py + 2,
+                            SIZE - 4,
+                            SIZE - 4
+                        );
+                    });
+                });
+            }
+        }
+
+        // Pantalla de Game Over
         if (gameOver) {
             ctx.fillStyle = "rgba(0,0,0,0.8)";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -222,17 +293,21 @@
 
         pieces.forEach((piece, index) => {
             const button = document.createElement("button");
+
             button.className = "bp-piece";
 
             if (piece.used) button.classList.add("used");
             if (selected === index) button.classList.add("selected");
+            if (dragging && dragIndex === index) {
+                button.classList.add("dragging");
+            }
 
             button.disabled = piece.used || gameOver;
 
-            const preview = document.createElement("div");
-            preview.className = "bp-shape";
+            const previewElement = document.createElement("div");
+            previewElement.className = "bp-shape";
 
-            preview.style.gridTemplateColumns =
+            previewElement.style.gridTemplateColumns =
                 `repeat(${piece.shape[0].length}, 22px)`;
 
             piece.shape.forEach(row => {
@@ -243,14 +318,29 @@
                         cell.style.background = piece.color;
                     }
 
-                    preview.appendChild(cell);
+                    previewElement.appendChild(cell);
                 });
             });
 
-            button.appendChild(preview);
+            button.appendChild(previewElement);
 
-            button.addEventListener("click", () => {
+            // Comenzar a arrastrar
+            button.addEventListener("pointerdown", event => {
                 if (piece.used || gameOver) return;
+
+                event.preventDefault();
+
+                selected = index;
+                dragging = true;
+                dragIndex = index;
+                preview = null;
+
+                drawBoard();
+            });
+
+            // Selección alternativa con clic
+            button.addEventListener("click", () => {
+                if (piece.used || gameOver || dragging) return;
 
                 selected = index;
                 renderPieces();
@@ -260,22 +350,123 @@
         });
     }
 
-    function handleBoardClick(event) {
-        if (gameOver || selected === null) return;
-
+    function getBoardPosition(clientX, clientY, index) {
         const rect = canvas.getBoundingClientRect();
+        const piece = pieces[index];
+
+        if (
+            clientX < rect.left ||
+            clientX > rect.right ||
+            clientY < rect.top ||
+            clientY > rect.bottom
+        ) {
+            return null;
+        }
 
         const col = Math.floor(
-            (event.clientX - rect.left) * canvas.width / rect.width / SIZE
+            (clientX - rect.left) * GRID / rect.width
         );
 
         const row = Math.floor(
-            (event.clientY - rect.top) * canvas.height / rect.height / SIZE
+            (clientY - rect.top) * GRID / rect.height
         );
 
-        const piece = pieces[selected];
+        // Centrar la pieza alrededor del dedo o mouse
+        const offsetCol = Math.floor(piece.shape[0].length / 2);
+        const offsetRow = Math.floor(piece.shape.length / 2);
 
-        if (placePiece(piece, row, col)) {
+        return {
+            row: row - offsetRow,
+            col: col - offsetCol
+        };
+    }
+
+    function handlePointerMove(event) {
+        if (!dragging || dragIndex === null) return;
+
+        const position = getBoardPosition(
+            event.clientX,
+            event.clientY,
+            dragIndex
+        );
+
+        if (!position) {
+            preview = null;
+            drawBoard();
+            return;
+        }
+
+        preview = {
+            index: dragIndex,
+            row: position.row,
+            col: position.col
+        };
+
+        drawBoard();
+    }
+
+    function handlePointerUp(event) {
+        if (!dragging || dragIndex === null) return;
+
+        const index = dragIndex;
+
+        const position = getBoardPosition(
+            event.clientX,
+            event.clientY,
+            index
+        );
+
+        dragging = false;
+        dragIndex = null;
+        preview = null;
+
+        if (position && canPlace(
+            pieces[index].shape,
+            position.row,
+            position.col
+        )) {
+            placePiece(
+                pieces[index],
+                position.row,
+                position.col
+            );
+
+            selected = null;
+        } else {
+            selected = index;
+        }
+
+        renderPieces();
+        drawBoard();
+    }
+
+    function handlePointerCancel() {
+        if (!dragging) return;
+
+        dragging = false;
+        dragIndex = null;
+        preview = null;
+
+        renderPieces();
+        drawBoard();
+    }
+
+    function handleBoardClick(event) {
+        if (gameOver || selected === null || dragging) return;
+
+        const position = getBoardPosition(
+            event.clientX,
+            event.clientY,
+            selected
+        );
+
+        if (!position) return;
+
+        if (placePiece(
+            pieces[selected],
+            position.row,
+            position.col
+        )) {
             selected = null;
             renderPieces();
         }
@@ -289,10 +480,19 @@
         score = 0;
         gameOver = false;
         selected = null;
+        dragging = false;
+        dragIndex = null;
+        preview = null;
 
         updateStats();
         newPieces();
         drawBoard();
+    }
+
+    function handleRestartClick(event) {
+        if (event.target.id === "bp-restart") {
+            restart();
+        }
     }
 
     window.startBlockPuzzle = function () {
@@ -308,6 +508,7 @@
                         <span>PUNTOS</span>
                         <strong id="bp-score">0</strong>
                     </div>
+
                     <div>
                         <span>RÉCORD</span>
                         <strong id="bp-best">0</strong>
@@ -315,19 +516,22 @@
                 </div>
 
                 <canvas id="bp-board"
-                    width="300" height="300"></canvas>
+                    width="300"
+                    height="300"></canvas>
 
-                <h3>SELECCIONÁ UNA PIEZA</h3>
+                <h3>ARRASTRÁ UNA PIEZA</h3>
 
                 <div id="bp-pieces"></div>
 
                 <p class="bp-help">
-                    Seleccioná una pieza y tocá el tablero
-                    para colocarla.
+                    Deslizá una pieza hasta el tablero.
+                    La sombra verde indica dónde podés colocarla.
                     Completá filas o columnas para eliminarlas.
                 </p>
 
-                <button id="bp-restart">REINICIAR PARTIDA</button>
+                <button id="bp-restart">
+                    REINICIAR PARTIDA
+                </button>
 
             </div>
         `;
@@ -335,25 +539,33 @@
         canvas = document.getElementById("bp-board");
         ctx = canvas.getContext("2d");
 
-        boardClickHandler = handleBoardClick;
-        canvas.addEventListener("click", boardClickHandler);
+        canvas.addEventListener("click", handleBoardClick);
+
+        window.addEventListener("pointermove", handlePointerMove);
+        window.addEventListener("pointerup", handlePointerUp);
+        window.addEventListener("pointercancel", handlePointerCancel);
+
+        document.addEventListener("click", handleRestartClick);
 
         restart();
     };
 
     window.stopBlockPuzzle = function () {
-        if (canvas && boardClickHandler) {
-            canvas.removeEventListener("click", boardClickHandler);
+        if (canvas) {
+            canvas.removeEventListener("click", handleBoardClick);
         }
+
+        window.removeEventListener("pointermove", handlePointerMove);
+        window.removeEventListener("pointerup", handlePointerUp);
+        window.removeEventListener("pointercancel", handlePointerCancel);
+
+        document.removeEventListener("click", handleRestartClick);
 
         canvas = null;
         ctx = null;
-        boardClickHandler = null;
-    };
 
-    document.addEventListener("click", event => {
-        if (event.target.id === "bp-restart") {
-            restart();
-        }
-    });
+        dragging = false;
+        dragIndex = null;
+        preview = null;
+    };
 })();
