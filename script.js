@@ -9,6 +9,7 @@ function playGame(game) {
         "2048": "2048",
         "snake": "SNAKE",
         "pacman": "PAC-MAN"
+        "breakout": "BREAKOUT"
     };
 
     document.getElementById("game-title").textContent =
@@ -19,6 +20,7 @@ function playGame(game) {
     if (game === "2048") start2048();
     if (game === "snake") startSnake();
     if (game === "pacman") startPacman();
+    if (game === "breakout") startBreakout();
 }
 
 function goHome() {
@@ -27,6 +29,7 @@ function goHome() {
     if (typeof stop2048 === "function") stop2048();
     if (typeof stopSnake === "function") stopSnake();
     if (typeof stopPacman === "function") stopPacman();
+    if (typeof stopBreakout === "function") stopBreakout();
 
     document.querySelector(".games").classList.remove("hidden");
     document.getElementById("game-screen").classList.add("hidden");
