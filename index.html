@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCADE BOX | Juegos Online</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>🎮 ARCADE BOX</h1>
+        <p>Tu rincón de juegos retro</p>
+    </header>
+
+    <main>
+        <h2>Elegí tu juego</h2>
+
+        <section class="games">
+
+            <article class="game-card">
+                <div class="game-image"><img src="assets/tetris.jpg" alt="Imagen de tetris"></div>
+                <h3>TETRIS</h3>
+                <p>Ordená los bloques y completá líneas.</p>
+                <button onclick="playGame('tetris')">
+                    JUGAR
+                </button>
+            </article>
+
+            
+            <article class="game-card">
+                <div class="game-image"><img src="assets/block-puzzle.jpg" alt="Imagen de block puzzle"></div>
+                <h3>BLOCK PUZZLE</h3>
+                <p>Encajá las piezas y completá filas y columnas.</p>
+                <button onclick="playGame('block-puzzle')">
+                    JUGAR
+                </button>
+            </article>
+            
+            <article class="game-card">
+                <div class="game-image"><img src="assets/2048.jpg" alt="Imagen de 2048"></div>
+                <h3>2048</h3>
+                <p>Combiná números y alcanzá el 2048.</p>
+                <button onclick="playGame('2048')">
+                    JUGAR
+                </button>
+            </article>
+
+            <article class="game-card">
+                <div class="game-image"><img src="assets/snake.jpg" alt="Imagen de snake"></div>
+                <h3>SNAKE</h3>
+                <p>Comé, crecé y evitá chocar.</p>
+                <button onclick="playGame('snake')">
+                    JUGAR
+                </button>
+            </article>
+
+            <article class="game-card">
+                <div class="game-image"><img src="assets/pacman.jpg" alt="Imagen de pacman"></div>
+                <h3>PAC-MAN</h3>
+                <p>Comé las bolitas y escapá de los fantasmas.</p>
+                <button onclick="playGame('pacman')">
+                    JUGAR
+                </button>
+            </article>
+            
+            <article class="game-card">
+                <div class="game-image"><img src="assets/breakout.jpg" alt="Imagen de breakout"></div>
+                <h3>BREAKOUT</h3>
+                <p>Rompé todos los bloques con la pelota.</p>
+                <button onclick="playGame('breakout')">
+                    JUGAR
+                </button>
+            </article>
+            
+            <article class="game-card">
+                <div class="game-image"><img src="assets/space-invaders.jpg" alt="Imagen de space invaders"></div>
+                <h3>SPACE INVADERS</h3>
+                <p>Defendé la Tierra de los invasores.</p>
+                <button onclick="playGame('space-invaders')">
+                    JUGAR
+                </button>
+            </article>
+
+            <article class="game-card">
+                <div class="game-image"><img src="assets/flappy-bird.jpg" alt="Imagen de flappy bird"></div>
+                <h3>FLAPPY BIRD</h3>
+                <p>Volá entre obstáculos sin chocar.</p>
+                <button onclick="playGame('flappy-bird')">
+                    JUGAR
+                </button>
+            </article>
+
+            <article class="game-card">
+                <div class="game-image"><img src="assets/buscaminas.jpg" alt="Imagen de buscaminas"></div>
+                <h3>BUSCAMINAS</h3>
+                <p>Encontrá casillas seguras y evitá las minas.</p>
+                <button onclick="playGame('buscaminas')">
+                    JUGAR
+                </button>
+            </article>
+
+            <article class="game-card">
+                <div class="game-image"><img src="assets/pong.jpg" alt="Imagen de pong"></div>
+                <h3>PONG</h3>
+                <p>Jugá al clásico contra la computadora.</p>
+                <button onclick="playGame('pong')">
+                    JUGAR
+                </button>
+            </article>
+
+        </section>
+
+        <section id="game-screen" class="hidden">
+            <button onclick="goHome()">← VOLVER</button>
+            <h2 id="game-title"></h2>
+            <div id="game-container"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>ARCADE BOX © 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="juegos/tetris.js"></script>
+    <script src="juegos/block-puzzle.js"></script>
+    <script src="juegos/2048.js"></script>
+    <script src="juegos/snake.js"></script>
+    <script src="juegos/pacman.js"></script>
+    <script src="juegos/breakout.js"></script>
+    <script src="juegos/space-invaders.js"></script>
+    <script src="juegos/flappy-bird.js"></script>
+    <script src="juegos/buscaminas.js"></script>
+    <script src="juegos/pong.js"></script>
+</body>
+</html>
+ 
