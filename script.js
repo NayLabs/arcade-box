@@ -8,7 +8,7 @@ function playGame(game) {
         "block-puzzle": "BLOCK PUZZLE",
         "2048": "2048",
         "snake": "SNAKE",
-        "pacman": "PAC-MAN"
+        "pacman": "PAC-MAN",
         "breakout": "BREAKOUT"
     };
 
