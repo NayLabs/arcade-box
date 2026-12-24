@@ -570,3 +570,89 @@ footer {
         height: 48px;
     }
 }
+
+/* =========================
+   ARCADE BOX - PAC-MAN
+========================= */
+
+.pac-layout {
+    width: 100%;
+    max-width: 500px;
+    margin: 25px auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.pac-stats {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pac-stats > div {
+    min-width: 95px;
+    padding: 12px;
+    background: #211a3b;
+    border: 1px solid #7944ad;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pac-stats span {
+    color: #facc15;
+    font-size: 12px;
+}
+
+.pac-stats strong {
+    font-size: 22px;
+}
+
+#pac-board {
+    width: min(100%, 456px);
+    height: auto;
+    display: block;
+    border: 3px solid #3b82f6;
+    border-radius: 8px;
+    background: #080818;
+    touch-action: none;
+}
+
+.pac-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.pac-controls > div {
+    display: flex;
+    gap: 6px;
+}
+
+.pac-controls button {
+    width: 55px;
+    height: 48px;
+    padding: 0;
+    font-size: 20px;
+    touch-action: manipulation;
+}
+
+.pac-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pac-help {
+    color: #c4b5fd;
+    font-size: 12px;
+    line-height: 1.7;
+    max-width: 380px;
+}
