@@ -4,8 +4,14 @@ function playGame(game) {
 
     document.getElementById("game-screen").classList.remove("hidden");
 
+    const titles = {
+        "tetris": "TETRIS",
+        "block-puzzle": "BLOCK PUZZLE",
+        "2048": "2048"
+    };
+
     document.getElementById("game-title").textContent =
-        game === "block-puzzle" ? "BLOCK PUZZLE" : "TETRIS";
+        titles[game] || game.toUpperCase();
 
     if (game === "tetris") {
         startTetris();
@@ -13,6 +19,10 @@ function playGame(game) {
 
     if (game === "block-puzzle") {
         startBlockPuzzle();
+    }
+
+    if (game === "2048") {
+        start2048();
     }
 }
 
@@ -23,6 +33,10 @@ function goHome() {
 
     if (typeof stopBlockPuzzle === "function") {
         stopBlockPuzzle();
+    }
+
+    if (typeof stop2048 === "function") {
+        stop2048();
     }
 
     document.querySelector(".games").classList.remove("hidden");
