@@ -277,3 +277,191 @@ footer {
     cursor: default;
 }
 
+
+/* =========================
+   ARCADE BOX - 2048
+========================= */
+
+.g2048-layout {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.g2048-stats {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.g2048-stats > div {
+    min-width: 110px;
+    padding: 12px 20px;
+    background: #28233d;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.g2048-stats span {
+    color: #c4b5fd;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.g2048-stats strong {
+    color: white;
+    font-size: 24px;
+}
+
+.g2048-instructions {
+    color: #ddd6fe;
+    text-align: center;
+    margin: 0;
+}
+
+.g2048-board {
+    width: min(100%, 380px);
+    aspect-ratio: 1 / 1;
+    padding: 8px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 7px;
+    background: #171329;
+    border-radius: 12px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.g2048-cell {
+    min-width: 0;
+    min-height: 0;
+    border-radius: 7px;
+    background: #302b43;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(17px, 5vw, 29px);
+    font-weight: 900;
+    color: #332b25;
+    transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.g2048-cell[data-value="2"] {
+    background: #eee4da;
+}
+
+.g2048-cell[data-value="4"] {
+    background: #ede0c8;
+}
+
+.g2048-cell[data-value="8"] {
+    background: #f2b179;
+    color: white;
+}
+
+.g2048-cell[data-value="16"] {
+    background: #f59563;
+    color: white;
+}
+
+.g2048-cell[data-value="32"] {
+    background: #f67c5f;
+    color: white;
+}
+
+.g2048-cell[data-value="64"] {
+    background: #f65e3b;
+    color: white;
+}
+
+.g2048-cell[data-value="128"] {
+    background: #edcf72;
+    color: white;
+    font-size: clamp(15px, 4vw, 25px);
+}
+
+.g2048-cell[data-value="256"] {
+    background: #edcc61;
+    color: white;
+    font-size: clamp(15px, 4vw, 25px);
+}
+
+.g2048-cell[data-value="512"] {
+    background: #edc850;
+    color: white;
+    font-size: clamp(15px, 4vw, 25px);
+}
+
+.g2048-cell[data-value="1024"],
+.g2048-cell[data-value="2048"] {
+    background: #edc53f;
+    color: white;
+    font-size: clamp(13px, 3.5vw, 22px);
+}
+
+.g2048-message-area {
+    min-height: 42px;
+    text-align: center;
+}
+
+#g2048-message {
+    color: #facc15;
+    font-weight: bold;
+    margin: 0;
+}
+
+#g2048-continue {
+    display: none;
+    margin-top: 8px;
+}
+
+.g2048-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+
+.g2048-controls > div {
+    display: flex;
+    gap: 7px;
+}
+
+.g2048-controls button {
+    width: 52px;
+    height: 46px;
+    padding: 0;
+    font-size: 20px;
+    touch-action: manipulation;
+}
+
+.g2048-new {
+    margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+    .g2048-layout {
+        gap: 12px;
+    }
+
+    .g2048-board {
+        gap: 5px;
+        padding: 6px;
+    }
+
+    .g2048-stats > div {
+        min-width: 95px;
+        padding: 10px 15px;
+    }
+}
