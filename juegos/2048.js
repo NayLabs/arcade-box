@@ -87,21 +87,25 @@
         if (bestElement) bestElement.textContent = best;
     }
 
-    function renderMessage() {
-        const message = document.getElementById("g2048-message");
-        if (!message) return;
+function renderMessage() {
+    const message = document.getElementById("g2048-message");
+    const continueButton = document.getElementById("g2048-continue");
 
-        if (gameOver) {
-            message.textContent = "¡GAME OVER! Probá otra partida.";
-            message.classList.add("visible");
-        } else if (won && !keepPlaying) {
-            message.textContent = "¡Llegaste al 2048! ¡Excelente!";
-            message.classList.add("visible");
-        } else {
-            message.textContent = "";
-            message.classList.remove("visible");
-        }
+    if (!message) return;
+
+    if (gameOver) {
+        message.textContent = "¡GAME OVER! Probá otra partida.";
+    } else if (won && !keepPlaying) {
+        message.textContent = "¡Llegaste al 2048! ¡Excelente!";
+    } else {
+        message.textContent = "";
     }
+
+    if (continueButton) {
+        continueButton.style.display =
+            won && !keepPlaying && !gameOver ? "inline-block" : "none";
+    }
+}
 
     function slideLine(line) {
         const numbers = line.filter(value => value !== 0);
