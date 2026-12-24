@@ -7,7 +7,8 @@ function playGame(game) {
         "tetris": "TETRIS",
         "block-puzzle": "BLOCK PUZZLE",
         "2048": "2048",
-        "snake": "SNAKE"
+        "snake": "SNAKE",
+        "pacman": "PAC-MAN"
     };
 
     document.getElementById("game-title").textContent =
@@ -17,6 +18,7 @@ function playGame(game) {
     if (game === "block-puzzle") startBlockPuzzle();
     if (game === "2048") start2048();
     if (game === "snake") startSnake();
+    if (game === "pacman") startPacman();
 }
 
 function goHome() {
@@ -24,6 +26,7 @@ function goHome() {
     if (typeof stopBlockPuzzle === "function") stopBlockPuzzle();
     if (typeof stop2048 === "function") stop2048();
     if (typeof stopSnake === "function") stopSnake();
+    if (typeof stopPacman === "function") stopPacman();
 
     document.querySelector(".games").classList.remove("hidden");
     document.getElementById("game-screen").classList.add("hidden");
