@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCADE BOX | Juegos Online</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>🎮 ARCADE BOX</h1>
+        <p>Tu rincón de juegos retro</p>
+    </header>
+
+    <main>
+        <h2>Elegí tu juego</h2>
+
+        <section class="games">
+
+            <article class="game-card">
+                <div class="game-image">🧱</div>
+                <h3>TETRIS</h3>
+                <p>Ordená los bloques y completá líneas.</p>
+                <button onclick="playGame('tetris')">
+                    JUGAR
+                </button>
+            </article>
+
+        </section>
+
+        <section id="game-screen" class="hidden">
+            <button onclick="goHome()">← VOLVER</button>
+            <h2 id="game-title"></h2>
+            <div id="game-container"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>ARCADE BOX © 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+ 
