@@ -8,11 +8,16 @@ function playGame(game) {
     document.getElementById("game-title").textContent =
         game.toUpperCase();
 
-    document.getElementById("game-container").textContent =
-        "¡Nuestro juego " + game.toUpperCase() + " estará aquí!";
+    if (game === "tetris") {
+        startTetris();
+    }
 }
 
 function goHome() {
+    if (typeof stopTetris === "function") {
+        stopTetris();
+    }
+
     document.querySelector(".games").classList.remove("hidden");
     document.getElementById("game-screen").classList.add("hidden");
 }
