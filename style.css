@@ -465,3 +465,108 @@ footer {
         padding: 10px 15px;
     }
 }
+
+/* =========================
+   ARCADE BOX - SNAKE
+========================= */
+
+.snake-layout {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.snake-stats {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    width: 100%;
+}
+
+.snake-stats > div {
+    min-width: 110px;
+    padding: 12px 20px;
+    background: #28233d;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.snake-stats span {
+    color: #86efac;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.snake-stats strong {
+    color: white;
+    font-size: 24px;
+}
+
+#snake-board {
+    width: min(100%, 400px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    display: block;
+    border: 3px solid #4ade80;
+    border-radius: 8px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.snake-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.snake-controls > div {
+    display: flex;
+    gap: 6px;
+}
+
+.snake-controls button {
+    width: 55px;
+    height: 48px;
+    padding: 0;
+    font-size: 20px;
+    touch-action: manipulation;
+}
+
+.snake-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.snake-help {
+    color: #c4b5fd;
+    text-align: center;
+    max-width: 350px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+    .snake-layout {
+        gap: 12px;
+    }
+
+    .snake-stats > div {
+        min-width: 95px;
+        padding: 10px 15px;
+    }
+
+    .snake-controls button {
+        width: 58px;
+        height: 48px;
+    }
+}
