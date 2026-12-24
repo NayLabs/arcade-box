@@ -1,11 +1,237 @@
 (() => {
-const W=420,H=560,K="arcadeFlappyBest";let c,x,wrap,bird,pipes,score,best=+(localStorage.getItem(K)||0),raf,active=false,pause=false,over=false,frameNo=0;
-function stats(){best=Math.max(best,score);localStorage.setItem(K,best);document.getElementById("fb-score").textContent=score;document.getElementById("fb-best").textContent=best}
-function reset(){bird={y:260,v:0};pipes=[];score=0;frameNo=0;pause=over=false;stats();draw()}
-function draw(){x.fillStyle="#7dd3fc";x.fillRect(0,0,W,H);x.fillStyle="#16a34a";pipes.forEach(p=>{x.fillRect(p.x,0,58,p.top);x.fillRect(p.x,p.bottom,58,H-p.bottom)});x.fillStyle="#facc15";x.beginPath();x.arc(95,bird.y,13,0,7);x.fill();x.fillStyle="#854d0e";x.fillRect(0,H-20,W,20);if(over||pause){x.fillStyle="#000a";x.fillRect(0,0,W,H);x.fillStyle="white";x.textAlign="center";x.font="bold 30px Arial";x.fillText(over?"GAME OVER":"PAUSA",W/2,H/2)}}
-function loop(){if(!active||pause||over)return;frameNo++;bird.v+=.4;bird.y+=bird.v;if(frameNo%95===1){let top=45+Math.random()*220;pipes.push({x:W,top,bottom:top+145,passed:false})}pipes.forEach(p=>p.x-=2.5);pipes=pipes.filter(p=>p.x>-60);pipes.forEach(p=>{if(105>p.x&&85<p.x+58&&(bird.y-10<p.top||bird.y+10>p.bottom))over=true;if(!p.passed&&p.x+58<95){p.passed=true;score++;stats()}});if(bird.y<0||bird.y>H-30)over=true;draw();if(!over)raf=requestAnimationFrame(loop)}
-function start(){cancelAnimationFrame(raf);if(active&&!pause&&!over)raf=requestAnimationFrame(loop)}function flap(){if(over){reset();start();return}if(!pause){bird.v=-6.5;draw()}}
-function key(e){if(e.code==="Space"||e.key==="ArrowUp"){e.preventDefault();flap()}}function click(e){if(e.target.closest("#fb-pause")){pause=!pause;document.getElementById("fb-pause").textContent=pause?"REANUDAR":"PAUSAR";if(pause)cancelAnimationFrame(raf);else start();draw()}if(e.target.closest("#fb-restart")){reset();start()}}
-function cleanup(){cancelAnimationFrame(raf);removeEventListener("keydown",key);c?.removeEventListener("pointerdown",flap);wrap?.removeEventListener("click",click);active=false}
-window.startFlappyBird=()=>{window.stopFlappyBird();wrap=document.getElementById("game-container");wrap.innerHTML=`<div class="arcade-extra"><div class="extra-stats"><div>PUNTOS<strong id="fb-score">0</strong></div><div>RÉCORD<strong id="fb-best">${best}</strong></div></div><canvas id="fb-board" width="${W}" height="${H}"></canvas><div class="extra-actions"><button id="fb-pause">PAUSAR</button><button id="fb-restart">REINICIAR</button></div><p class="extra-help">Tocá la pantalla o presioná espacio / ↑ para volar. Si perdés, tocá para intentar de nuevo.</p></div>`;c=document.getElementById("fb-board");x=c.getContext("2d");active=true;c.addEventListener("pointerdown",flap);addEventListener("keydown",key);wrap.addEventListener("click",click);reset();start()};window.stopFlappyBird=cleanup;
+    const W = 420, H = 560;
+    const KEY = "arcadeFlappyBest";
+
+    let canvas, ctx, container;
+    let bird, pipes;
+    let score = 0;
+    let best = Number(localStorage.getItem(KEY) || 0);
+    let active = false, paused = false, over = false;
+    let raf = null, frame = 0;
+
+    function updateStats() {
+        best = Math.max(best, score);
+        localStorage.setItem(KEY, best);
+
+        document.getElementById("fb-score").textContent = score;
+        document.getElementById("fb-best").textContent = best;
+    }
+
+    function reset() {
+        bird = { y: 260, velocity: 0 };
+        pipes = [];
+        score = 0;
+        frame = 0;
+        paused = false;
+        over = false;
+
+        updateStats();
+        draw();
+    }
+
+    function createPipe() {
+        const top = 45 + Math.random() * 220;
+
+        pipes.push({
+            x: W,
+            top: top,
+            bottom: top + 145,
+            passed: false
+        });
+    }
+
+    function draw() {
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillRect(0, 0, W, H);
+
+        // Obstáculos
+        ctx.fillStyle = "#16a34a";
+
+        pipes.forEach(p => {
+            ctx.fillRect(p.x, 0, 58, p.top);
+            ctx.fillRect(p.x, p.bottom, 58, H - p.bottom);
+        });
+
+        // Pájaro
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(95, bird.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ojo
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(100, bird.y - 3, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Suelo
+        ctx.fillStyle = "#854d0e";
+        ctx.fillRect(0, H - 20, W, 20);
+
+        if (over || paused) {
+            ctx.fillStyle = "rgba(0,0,0,.65)";
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.fillStyle = "white";
+            ctx.textAlign = "center";
+            ctx.font = "bold 30px Arial";
+
+            ctx.fillText(
+                over ? "GAME OVER" : "PAUSA",
+                W / 2,
+                H / 2
+            );
+        }
+    }
+
+    function update() {
+        if (!active || paused || over) return;
+
+        frame++;
+
+        bird.velocity += 0.4;
+        bird.y += bird.velocity;
+
+        if (frame % 95 === 1) {
+            createPipe();
+        }
+
+        pipes.forEach(p => p.x -= 2.5);
+        pipes = pipes.filter(p => p.x > -60);
+
+        pipes.forEach(p => {
+            const hit =
+                105 > p.x &&
+                85 < p.x + 58 &&
+                (bird.y - 10 < p.top || bird.y + 10 > p.bottom);
+
+            if (hit) over = true;
+
+            if (!p.passed && p.x + 58 < 95) {
+                p.passed = true;
+                score++;
+                updateStats();
+            }
+        });
+
+        if (bird.y < 0 || bird.y > H - 30) {
+            over = true;
+        }
+
+        draw();
+
+        if (!over) {
+            raf = requestAnimationFrame(update);
+        }
+    }
+
+    function stopLoop() {
+        if (raf !== null) cancelAnimationFrame(raf);
+        raf = null;
+    }
+
+    function startLoop() {
+        stopLoop();
+
+        if (active && !paused && !over) {
+            raf = requestAnimationFrame(update);
+        }
+    }
+
+    function flap() {
+        if (!active || paused) return;
+
+        if (over) {
+            reset();
+            startLoop();
+            return;
+        }
+
+        bird.velocity = -6.5;
+        draw();
+    }
+
+    function keyDown(e) {
+        if (e.code === "Space" || e.key === "ArrowUp") {
+            e.preventDefault();
+            flap();
+        }
+    }
+
+    function handleClick(e) {
+        if (e.target.closest("#fb-pause")) {
+            if (over) return;
+
+            paused = !paused;
+
+            document.getElementById("fb-pause").textContent =
+                paused ? "REANUDAR" : "PAUSAR";
+
+            if (paused) stopLoop();
+            else startLoop();
+
+            draw();
+        }
+
+        if (e.target.closest("#fb-restart")) {
+            reset();
+            startLoop();
+        }
+    }
+
+    function cleanup() {
+        stopLoop();
+
+        window.removeEventListener("keydown", keyDown);
+
+        if (canvas) canvas.removeEventListener("pointerdown", flap);
+        if (container) container.removeEventListener("click", handleClick);
+
+        active = false;
+        canvas = null;
+        ctx = null;
+        container = null;
+    }
+
+    window.startFlappyBird = function () {
+        window.stopFlappyBird();
+
+        container = document.getElementById("game-container");
+
+        container.innerHTML = `
+            <div class="arcade-extra">
+                <div class="extra-stats">
+                    <div>PUNTOS<strong id="fb-score">0</strong></div>
+                    <div>RÉCORD<strong id="fb-best">${best}</strong></div>
+                </div>
+
+                <canvas id="fb-board" width="${W}" height="${H}"></canvas>
+
+                <div class="extra-actions">
+                    <button id="fb-pause">PAUSAR</button>
+                    <button id="fb-restart">REINICIAR</button>
+                </div>
+
+                <p class="extra-help">
+                    Tocá la pantalla, hacé clic o presioná ESPACIO
+                    / ↑ para volar. Si perdés, tocá la pantalla
+                    para volver a intentar.
+                </p>
+            </div>
+        `;
+
+        canvas = document.getElementById("fb-board");
+        ctx = canvas.getContext("2d");
+
+        active = true;
+
+        canvas.addEventListener("pointerdown", flap);
+        window.addEventListener("keydown", keyDown);
+        container.addEventListener("click", handleClick);
+
+        reset();
+        startLoop();
+    };
+
+    window.stopFlappyBird = cleanup;
 })();
