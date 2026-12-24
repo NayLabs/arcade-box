@@ -241,3 +241,39 @@ footer {
     }
 }
 
+/* BLOCK PUZZLE - ARRASTRAR Y SOLTAR */
+
+#bp-board {
+    touch-action: none;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#bp-pieces {
+    touch-action: none;
+}
+
+.bp-piece {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    transition: transform 0.15s, opacity 0.15s;
+}
+
+.bp-piece:active {
+    cursor: grabbing;
+    transform: scale(1.08);
+}
+
+.bp-piece.dragging {
+    opacity: 0.5;
+    transform: scale(0.95);
+}
+
+.bp-piece.used {
+    opacity: 0.2;
+    cursor: default;
+}
+
